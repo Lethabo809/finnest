@@ -25,10 +25,12 @@ public class ReceiptService {
 
     private final ReceiptRepository repo;
     private final FileStorage storage;
+    private final ReceiptExtractor extractor;
 
-    public ReceiptService(ReceiptRepository repo, FileStorage storage) {
+    public ReceiptService(ReceiptRepository repo, FileStorage storage, ReceiptExtractor extractor) {
         this.repo = repo;
         this.storage = storage;
+        this.extractor = extractor;
     }
 
     private static Detected detect(byte[] d) {
@@ -68,14 +70,20 @@ public class ReceiptService {
         }
         String key = userId + "/" + UUID.randomUUID() + "." + type.ext();
         storage.save(key, data);
+        Receipt saved;
         try {
             Receipt receipt = new Receipt(userId, name, key, type.contentType(), data.length);
             receipt.update(retailer, purchaseDate, totalAmount, category, null);
-            return repo.save(receipt);
+            saved = repo.save(receipt);
         } catch (RuntimeException e) {
             storage.delete(key);
             throw e;
         }
+        return extractor.extract(saved);
+    }
+
+    public Receipt reextract(UUID userId, UUID id) {
+        return extractor.extract(get(userId, id));
     }
 
     public List<Receipt> search(UUID userId, String q, String category, LocalDate from, LocalDate to,

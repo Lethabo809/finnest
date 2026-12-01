@@ -87,6 +87,27 @@ public class Receipt {
         }
     }
 
+    public void applyExtraction(String text, String retailer, LocalDate purchaseDate, BigDecimal totalAmount, String category) {
+        this.ocrText = text == null ? null : text.replace("\u0000", "");
+        if (this.retailer == null) {
+            this.retailer = clean(retailer);
+        }
+        if (this.purchaseDate == null) {
+            this.purchaseDate = purchaseDate;
+        }
+        if (this.totalAmount == null) {
+            this.totalAmount = totalAmount;
+        }
+        if (this.category == null) {
+            this.category = clean(category);
+        }
+        this.extractionStatus = "EXTRACTED";
+    }
+
+    public void markExtractionFailed() {
+        this.extractionStatus = "FAILED";
+    }
+
     public UUID getId() {
         return id;
     }

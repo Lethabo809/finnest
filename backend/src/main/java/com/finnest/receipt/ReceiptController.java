@@ -77,6 +77,11 @@ public class ReceiptController {
                 .body(body);
     }
 
+    @PostMapping("/{id}/extract")
+    public ReceiptResponse extract(@AuthenticationPrincipal UUID userId, @PathVariable UUID id) {
+        return ReceiptResponse.from(service.reextract(userId, id));
+    }
+
     @PutMapping("/{id}")
     public ReceiptResponse update(@AuthenticationPrincipal UUID userId, @PathVariable UUID id,
                                   @Valid @RequestBody ReceiptUpdateRequest req) {
