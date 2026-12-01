@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: finnest
+      POSTGRES_USER: finnest
+      POSTGRES_PASSWORD: finnest
+    ports:
+      - "5432:5432"
+    volumes:
+      - finnest_data:/var/lib/postgresql/data
+
+volumes:
+  finnest_data:
