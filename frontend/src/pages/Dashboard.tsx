@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
+import { money, when } from '../format'
 import '../app.css'
 
 type Total = { currency: string; monthly: number; annual: number; count: number }
@@ -13,16 +15,6 @@ type Reminder = {
   daysUntil: number
   amount: number
   currency: string
-}
-
-function money(value: number, currency: string) {
-  return new Intl.NumberFormat('en-ZA', { style: 'currency', currency }).format(value)
-}
-
-function when(days: number) {
-  if (days === 0) return 'today'
-  if (days === 1) return 'tomorrow'
-  return 'in ' + days + ' days'
 }
 
 export default function Dashboard() {
@@ -56,53 +48,48 @@ export default function Dashboard() {
   const trials = reminders.filter((r) => r.type === 'TRIAL_ENDING').length
 
   return (
-    <div className="shell">
-      <aside className="side">
-        <div className="side-logo">FinNest</div>
-        <div className="side-link on">Dashboard</div>
-        <div className="side-foot">
-          {user?.email}
+    <>
+      <h1>Hi {first}</h1>
+      <p className="main-sub">Here is what is coming up, so nothing slips through.</p>
+      {error && <p className="auth-error">{error}</p>}
+      <div className="stats">
+        <div className="card">
+          <p className="stat-label">Committed this month</p>
+          <p className="stat-value">{loading ? '...' : money(main ? main.monthly : 0, main ? main.currency : 'ZAR')}</p>
+        </div>
+        <div className="card">
+          <p className="stat-label">Active subscriptions</p>
+          <p className="stat-value">{loading ? '...' : main ? main.count : 0}</p>
+        </div>
+        <div className="card">
+          <p className="stat-label">Trials ending soon</p>
+          <p className="stat-value">{loading ? '...' : trials}</p>
+        </div>
+      </div>
+      <h2>Coming up in the next 30 days</h2>
+      {!loading && reminders.length === 0 && (
+        <>
+          <p className="empty">Nothing coming up. You are clear.</p>
+          <Link className="btn btn-amber" to="/app/subscriptions">
+            Add a free trial
+          </Link>
+        </>
+      )}
+      {reminders.map((r) => (
+        <div
+          key={r.subscriptionId + r.type}
+          className={'card rem' + (r.type === 'TRIAL_ENDING' && r.daysUntil <= 1 ? ' urgent' : '')}
+        >
           <div>
-            <button onClick={logout}>Log out</button>
+            <b>{r.name}</b>
+            <small>
+              {r.type === 'TRIAL_ENDING' ? 'Free trial ends ' : 'Renews '}
+              {when(r.daysUntil)} · {r.date}
+            </small>
           </div>
+          <b>{money(r.amount, r.currency)}</b>
         </div>
-      </aside>
-      <main className="main">
-        <h1>Hi {first}</h1>
-        <p className="main-sub">Here is what is coming up, so nothing slips through.</p>
-        {error && <p className="auth-error">{error}</p>}
-        <div className="stats">
-          <div className="card">
-            <p className="stat-label">Committed this month</p>
-            <p className="stat-value">{loading ? '...' : money(main ? main.monthly : 0, main ? main.currency : 'ZAR')}</p>
-          </div>
-          <div className="card">
-            <p className="stat-label">Active subscriptions</p>
-            <p className="stat-value">{loading ? '...' : main ? main.count : 0}</p>
-          </div>
-          <div className="card">
-            <p className="stat-label">Trials ending soon</p>
-            <p className="stat-value">{loading ? '...' : trials}</p>
-          </div>
-        </div>
-        <h2>Coming up in the next 30 days</h2>
-        {!loading && reminders.length === 0 && <p className="empty">Nothing coming up. You are clear.</p>}
-        {reminders.map((r) => (
-          <div
-            key={r.subscriptionId + r.type}
-            className={'card rem' + (r.type === 'TRIAL_ENDING' && r.daysUntil <= 1 ? ' urgent' : '')}
-          >
-            <div>
-              <b>{r.name}</b>
-              <small>
-                {r.type === 'TRIAL_ENDING' ? 'Free trial ends ' : 'Renews '}
-                {when(r.daysUntil)} · {r.date}
-              </small>
-            </div>
-            <b>{money(r.amount, r.currency)}</b>
-          </div>
-        ))}
-      </main>
-    </div>
+      ))}
+    </>
   )
 }

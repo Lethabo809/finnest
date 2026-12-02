@@ -2,8 +2,10 @@ import type { ReactElement } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
 import Landing from './Landing'
+import Layout from './Layout'
 import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
+import Subscriptions from './pages/Subscriptions'
 
 function Protected({ children }: { children: ReactElement }) {
   const { token } = useAuth()
@@ -22,10 +24,13 @@ export default function App() {
             path="/app"
             element={
               <Protected>
-                <Dashboard />
+                <Layout />
               </Protected>
             }
-          />
+          >
+            <Route index element={<Dashboard />} />
+            <Route path="subscriptions" element={<Subscriptions />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
