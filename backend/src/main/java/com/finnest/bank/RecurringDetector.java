@@ -9,19 +9,34 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 public final class RecurringDetector {
 
     public record Tx(LocalDate date, String description, BigDecimal amount) {
     }
 
+    private static final Set<String> KNOWN_BRANDS = Set.of(
+            "netflix", "apple", "spotify", "showmax", "youtube", "google",
+            "microsoft", "amazon", "disney", "dstv");
+
+    private static final Pattern FEE_LINE = Pattern.compile("\\b(fees?|insf)\\b");
+
+    private static final String BANK_WORDS =
+            "com|za|co|www|pty|ltd|payment|purchase|debit|order|recurring|card|online|international";
+
     private RecurringDetector() {
     }
 
     static String normalize(String d) {
-        String s = d == null ? "" : d.toLowerCase().replaceAll("[^a-z ]", " ");
-        s = s.replaceAll("\\b(com|za|co|www|pty|ltd|payment|purchase|debit|order)\\b", " ");
-        return s.replaceAll("\\s+", " ").trim();
+        String s = d == null ? "" : d.toLowerCase();
+        s = s.replaceAll("\\(.*?\\)", " ");
+        s = s.replaceAll("[^a-z ]", " ");
+        s = s.replaceAll("\\b(" + BANK_WORDS + ")\\b", " ");
+        s = s.replaceAll("\\s+", " ").trim();
+        String first = s.split(" ")[0];
+        return KNOWN_BRANDS.contains(first) ? first : s;
     }
 
     private static String title(String s) {
@@ -44,7 +59,11 @@ public final class RecurringDetector {
             if (t.amount().signum() >= 0) {
                 continue;
             }
-            String key = normalize(t.description());
+            String desc = t.description() == null ? "" : t.description();
+            if (FEE_LINE.matcher(desc.toLowerCase()).find()) {
+                continue;
+            }
+            String key = normalize(desc);
             if (key.isEmpty()) {
                 continue;
             }
@@ -72,11 +91,21 @@ public final class RecurringDetector {
         for (int i = 1; i < n; i++) {
             gaps.add(ChronoUnit.DAYS.between(txs.get(i - 1).date(), txs.get(i).date()));
         }
-        List<Long> sorted = new ArrayList<>(gaps);
-        Collections.sort(sorted);
-        long median = sorted.get(sorted.size() / 2);
+        List<Long> longGaps = new ArrayList<>();
+        for (long g : gaps) {
+            if (g >= 20) {
+                longGaps.add(g);
+            }
+        }
+        if (longGaps.isEmpty() || longGaps.size() * 2 < gaps.size()) {
+            return null;
+        }
+        Collections.sort(longGaps);
+        long median = longGaps.get(longGaps.size() / 2);
+        boolean twoSameAmount = n == 2
+                && txs.get(0).amount().compareTo(txs.get(1).amount()) == 0;
         String cycle;
-        if (median >= 26 && median <= 35 && n >= 3) {
+        if (median >= 26 && median <= 35 && (n >= 3 || twoSameAmount)) {
             cycle = "MONTHLY";
         } else if (median >= 355 && median <= 375) {
             cycle = "ANNUAL";
