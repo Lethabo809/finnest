@@ -1,0 +1,51 @@
+.bank-upload {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 20px;
+}
+
+.bank-upload .field {
+  flex: 1;
+  min-width: 200px;
+  margin-bottom: 0;
+}
+
+.bank-result {
+  margin-bottom: 20px;
+}
+
+.bank-result small,
+.bank-imp small {
+  display: block;
+  color: var(--muted);
+}
+
+.bank-imp {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.bank-tx {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.bank-tx:last-child {
+  border-bottom: 0;
+}
+
+.bank-tx .in {
+  color: #16a34a;
+}
+
+.bank-tx .out {
+  color: #dc2626;
+}

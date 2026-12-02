@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './auth'
 import Landing from './Landing'
 import Layout from './Layout'
 import AuthPage from './pages/AuthPage'
+import Bank from './pages/Bank'
 import Dashboard from './pages/Dashboard'
 import Receipts from './pages/Receipts'
 import Subscriptions from './pages/Subscriptions'
@@ -32,6 +33,7 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="subscriptions" element={<Subscriptions />} />
             <Route path="receipts" element={<Receipts />} />
+            <Route path="bank" element={<Bank />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

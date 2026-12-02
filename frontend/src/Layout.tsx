@@ -23,6 +23,9 @@ export default function Layout() {
         <NavLink to="/app/receipts" className={linkClass}>
           Receipts
         </NavLink>
+        <NavLink to="/app/bank" className={linkClass}>
+          Bank statements
+        </NavLink>
         <div className="side-foot">
           {user?.email}
           <div>
