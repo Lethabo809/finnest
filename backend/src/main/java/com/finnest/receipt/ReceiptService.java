@@ -130,6 +130,13 @@ public class ReceiptService {
     }
 
     @Transactional
+    public Receipt setProtection(UUID userId, UUID id, LocalDate warrantyExpiry, LocalDate returnDeadline) {
+        Receipt receipt = get(userId, id);
+        receipt.setProtection(warrantyExpiry, returnDeadline);
+        return repo.save(receipt);
+    }
+
+    @Transactional
     public void delete(UUID userId, UUID id) {
         Receipt receipt = get(userId, id);
         repo.delete(receipt);

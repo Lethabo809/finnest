@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, ApiError, getToken } from '../api'
 import { useAuth } from '../auth'
 import { money } from '../format'
+import ReceiptProtection, { ProtectionSummary } from '../ReceiptProtection'
 import '../app.css'
 import '../subs.css'
 import '../receipts.css'
@@ -17,6 +18,8 @@ type Receipt = {
   currency: string
   category: string | null
   extractionStatus: 'PENDING' | 'EXTRACTED' | 'FAILED'
+  warrantyExpiry: string | null
+  returnDeadline: string | null
 }
 
 function statusBadge(s: Receipt['extractionStatus']) {
@@ -28,6 +31,7 @@ function statusBadge(s: Receipt['extractionStatus']) {
 export default function Receipts() {
   const { logout } = useAuth()
   const fileRef = useRef<HTMLInputElement>(null)
+  const camRef = useRef<HTMLInputElement>(null)
   const [items, setItems] = useState<Receipt[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -38,6 +42,7 @@ export default function Receipts() {
   const [to, setTo] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
   const [editId, setEditId] = useState<string | null>(null)
+  const [protId, setProtId] = useState<string | null>(null)
   const [eRetailer, setERetailer] = useState('')
   const [eDate, setEDate] = useState('')
   const [eAmount, setEAmount] = useState('')
@@ -103,6 +108,7 @@ export default function Receipts() {
     } finally {
       setUploading(false)
       if (fileRef.current) fileRef.current.value = ''
+      if (camRef.current) camRef.current.value = ''
     }
   }
 
@@ -120,6 +126,7 @@ export default function Receipts() {
   }
 
   function startEdit(r: Receipt) {
+    setProtId(null)
     setEditId(r.id)
     setERetailer(r.retailer ?? '')
     setEDate(r.purchaseDate ?? '')
@@ -212,16 +219,32 @@ export default function Receipts() {
       <div className="upload-box">
         <div>
           <b>Add a receipt</b>
-          <p>JPEG, PNG or PDF, up to 15 MB. A flat, well-lit photo reads best.</p>
+          <p>Take a photo or choose a JPEG, PNG or PDF, up to 15 MB. A flat, well-lit photo reads best.</p>
         </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button className="btn btn-amber btn-sm" type="button" disabled={uploading} onClick={() => camRef.current?.click()}>
+            Take photo
+          </button>
+          <button className="btn btn-blue btn-sm" type="button" disabled={uploading} onClick={() => fileRef.current?.click()}>
+            Choose file
+          </button>
+          {uploading && <b>Uploading and reading...</b>}
+        </div>
+        <input
+          ref={camRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={(e) => upload(e.target.files?.[0])}
+        />
         <input
           ref={fileRef}
           type="file"
           accept="image/jpeg,image/png,application/pdf"
+          hidden
           onChange={(e) => upload(e.target.files?.[0])}
-          disabled={uploading}
         />
-        {uploading && <b>Uploading and reading...</b>}
       </div>
 
       <form className="filters" onSubmit={search}>
@@ -264,12 +287,23 @@ export default function Receipts() {
             <div className="rc-amount">{r.totalAmount === null ? 'No amount' : money(r.totalAmount, r.currency)}</div>
           </div>
 
+          <ProtectionSummary returnDeadline={r.returnDeadline} warrantyExpiry={r.warrantyExpiry} />
+
           <div className="rc-actions">
             <button className="btn btn-ghost btn-sm" onClick={() => viewOriginal(r.id)}>
               View original
             </button>
             <button className="btn btn-ghost btn-sm" onClick={() => (editId === r.id ? setEditId(null) : startEdit(r))}>
               {editId === r.id ? 'Close' : 'Edit'}
+            </button>
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setEditId(null)
+                setProtId(protId === r.id ? null : r.id)
+              }}
+            >
+              {protId === r.id ? 'Close dates' : 'Return and warranty'}
             </button>
             <button className="btn btn-ghost btn-sm" disabled={busyId === r.id} onClick={() => readAgain(r.id)}>
               {busyId === r.id ? 'Working...' : 'Read again'}
@@ -309,6 +343,19 @@ export default function Receipts() {
                 Save changes
               </button>
             </form>
+          )}
+
+          {protId === r.id && (
+            <ReceiptProtection
+              receiptId={r.id}
+              purchaseDate={r.purchaseDate}
+              returnDeadline={r.returnDeadline}
+              warrantyExpiry={r.warrantyExpiry}
+              onSaved={() => {
+                setProtId(null)
+                load(q, from, to)
+              }}
+            />
           )}
         </div>
       ))}

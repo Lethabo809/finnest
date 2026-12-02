@@ -55,6 +55,12 @@ public class Receipt {
     @Column(name = "extraction_status", nullable = false, length = 20)
     private String extractionStatus;
 
+    @Column(name = "warranty_expiry")
+    private LocalDate warrantyExpiry;
+
+    @Column(name = "return_deadline")
+    private LocalDate returnDeadline;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -85,6 +91,11 @@ public class Receipt {
         if (currency != null) {
             this.currency = currency;
         }
+    }
+
+    public void setProtection(LocalDate warrantyExpiry, LocalDate returnDeadline) {
+        this.warrantyExpiry = warrantyExpiry;
+        this.returnDeadline = returnDeadline;
     }
 
     public void applyExtraction(String text, String retailer, LocalDate purchaseDate, BigDecimal totalAmount, String category) {
@@ -175,6 +186,14 @@ public class Receipt {
 
     public String getExtractionStatus() {
         return extractionStatus;
+    }
+
+    public LocalDate getWarrantyExpiry() {
+        return warrantyExpiry;
+    }
+
+    public LocalDate getReturnDeadline() {
+        return returnDeadline;
     }
 
     public Instant getCreatedAt() {

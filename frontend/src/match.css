@@ -1,0 +1,26 @@
+.match-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.match-row small {
+  display: block;
+  color: var(--muted);
+}
+
+.match-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.match-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
