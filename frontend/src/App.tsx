@@ -6,6 +6,7 @@ import Layout from './Layout'
 import AuthPage from './pages/AuthPage'
 import Bank from './pages/Bank'
 import Dashboard from './pages/Dashboard'
+import Debts from './pages/Debts'
 import Receipts from './pages/Receipts'
 import Matches from './pages/Matches'
 import Reminders from './pages/Reminders'
@@ -38,6 +39,7 @@ export default function App() {
             <Route path="matches" element={<Matches />} />
             <Route path="reminders" element={<Reminders />} />
             <Route path="bank" element={<Bank />} />
+            <Route path="debts" element={<Debts />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
