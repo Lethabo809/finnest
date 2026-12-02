@@ -4,6 +4,7 @@ import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
 import { money, when } from '../format'
 import '../app.css'
+import AnalyticsCharts from './AnalyticsCharts'
 
 type Total = { currency: string; monthly: number; annual: number; count: number }
 
@@ -54,7 +55,7 @@ export default function Dashboard() {
       {error && <p className="auth-error">{error}</p>}
       <div className="stats">
         <div className="card">
-          <p className="stat-label">Committed this month</p>
+          <p className="stat-label">Monthly subscriptions</p>
           <p className="stat-value">{loading ? '...' : money(main ? main.monthly : 0, main ? main.currency : 'ZAR')}</p>
         </div>
         <div className="card">
@@ -66,6 +67,7 @@ export default function Dashboard() {
           <p className="stat-value">{loading ? '...' : trials}</p>
         </div>
       </div>
+      <AnalyticsCharts />
       <h2>Coming up in the next 30 days</h2>
       {!loading && reminders.length === 0 && (
         <>

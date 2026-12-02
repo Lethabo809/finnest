@@ -26,6 +26,9 @@ export default function Layout() {
         <NavLink to="/app/bank" className={linkClass}>
           Bank statements
         </NavLink>
+        <NavLink to="/app/reminders" className={linkClass}>
+          Reminders
+        </NavLink>
         <div className="side-foot">
           {user?.email}
           <div>

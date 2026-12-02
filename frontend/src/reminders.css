@@ -1,0 +1,19 @@
+.rem-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 20px;
+}
+
+.rem-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.rem-row .rem-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}

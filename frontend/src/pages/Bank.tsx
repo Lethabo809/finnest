@@ -5,6 +5,7 @@ import { money } from '../format'
 import '../app.css'
 import '../subs.css'
 import '../bank.css'
+import RecurringSection from './RecurringSection'
 
 type Tx = {
   id: string
@@ -161,6 +162,8 @@ export default function Bank() {
           </button>
         </div>
       ))}
+
+      <RecurringSection key={imports.length} />
 
       <h2>Transactions</h2>
       {!loading && txs.length === 0 && <p className="empty">No transactions yet. Import a statement above.</p>}

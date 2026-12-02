@@ -7,6 +7,7 @@ import AuthPage from './pages/AuthPage'
 import Bank from './pages/Bank'
 import Dashboard from './pages/Dashboard'
 import Receipts from './pages/Receipts'
+import Reminders from './pages/Reminders'
 import Subscriptions from './pages/Subscriptions'
 
 function Protected({ children }: { children: ReactElement }) {
@@ -33,6 +34,7 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="subscriptions" element={<Subscriptions />} />
             <Route path="receipts" element={<Receipts />} />
+            <Route path="reminders" element={<Reminders />} />
             <Route path="bank" element={<Bank />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

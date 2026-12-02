@@ -81,14 +81,16 @@ public class CsvStatementParser {
                                 .subtract(out == null ? BigDecimal.ZERO : out.abs());
                     }
                 }
-                if (amount == null) {
-                    throw new IllegalArgumentException("missing amount");
+                BigDecimal fee = cols.fee() >= 0 ? parseAmount(cell(r, cols.fee())) : null;
+                if (amount == null && fee == null) {
+                    total--;
+                    continue;
                 }
-                if (cols.fee() >= 0) {
-                    BigDecimal fee = parseAmount(cell(r, cols.fee()));
-                    if (fee != null) {
-                        amount = amount.subtract(fee.abs());
-                    }
+                if (amount == null) {
+                    amount = BigDecimal.ZERO;
+                }
+                if (fee != null) {
+                    amount = amount.subtract(fee.abs());
                 }
                 BigDecimal balance = null;
                 if (cols.balance() >= 0) {
