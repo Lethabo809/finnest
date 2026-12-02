@@ -79,11 +79,11 @@ public class ReceiptService {
             storage.delete(key);
             throw e;
         }
-        return extractor.extract(saved);
+        return extractor.extract(saved, false);
     }
 
     public Receipt reextract(UUID userId, UUID id) {
-        return extractor.extract(get(userId, id));
+        return extractor.extract(get(userId, id), true);
     }
 
     public List<Receipt> search(UUID userId, String q, String category, LocalDate from, LocalDate to,

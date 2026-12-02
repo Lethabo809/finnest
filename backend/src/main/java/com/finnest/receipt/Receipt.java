@@ -104,6 +104,23 @@ public class Receipt {
         this.extractionStatus = "EXTRACTED";
     }
 
+    public void overwriteExtraction(String text, String retailer, LocalDate purchaseDate, BigDecimal totalAmount, String category) {
+        this.ocrText = text == null ? null : text.replace("\u0000", "");
+        if (clean(retailer) != null) {
+            this.retailer = clean(retailer);
+        }
+        if (purchaseDate != null) {
+            this.purchaseDate = purchaseDate;
+        }
+        if (totalAmount != null) {
+            this.totalAmount = totalAmount;
+        }
+        if (clean(category) != null) {
+            this.category = clean(category);
+        }
+        this.extractionStatus = "EXTRACTED";
+    }
+
     public void markExtractionFailed() {
         this.extractionStatus = "FAILED";
     }
