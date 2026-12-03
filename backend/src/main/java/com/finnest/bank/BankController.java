@@ -31,8 +31,9 @@ public class BankController {
     @ResponseStatus(HttpStatus.CREATED)
     public BankImportResponse upload(@AuthenticationPrincipal UUID userId,
                                      @RequestParam("file") MultipartFile file,
-                                     @RequestParam(required = false) String bank) {
-        return service.importCsv(userId, file, bank);
+                                     @RequestParam(required = false) String bank,
+                                     @RequestParam(required = false) UUID accountId) {
+        return service.importCsv(userId, file, bank, accountId);
     }
 
     @GetMapping("/imports")

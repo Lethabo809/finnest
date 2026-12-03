@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -37,6 +38,15 @@ public class BankImport {
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
+    @Column(name = "account_id")
+    private UUID accountId;
+
+    @Column(name = "period_start")
+    private LocalDate periodStart;
+
+    @Column(name = "period_end")
+    private LocalDate periodEnd;
 
     protected BankImport() {
     }
@@ -88,5 +98,23 @@ public class BankImport {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public void setCoverage(UUID accountId, LocalDate periodStart, LocalDate periodEnd) {
+        this.accountId = accountId;
+        this.periodStart = periodStart;
+        this.periodEnd = periodEnd;
+    }
+
+    public UUID getAccountId() {
+        return accountId;
+    }
+
+    public LocalDate getPeriodStart() {
+        return periodStart;
+    }
+
+    public LocalDate getPeriodEnd() {
+        return periodEnd;
     }
 }

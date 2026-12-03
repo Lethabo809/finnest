@@ -1,6 +1,7 @@
 package com.finnest.bank;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,7 +14,10 @@ public record BankImportResponse(
         int duplicatesSkipped,
         int errorCount,
         List<String> errors,
-        Instant createdAt) {
+        Instant createdAt,
+        UUID accountId,
+        LocalDate periodStart,
+        LocalDate periodEnd) {
 
     public static BankImportResponse from(BankImport i, List<String> errors) {
         return new BankImportResponse(
@@ -25,6 +29,9 @@ public record BankImportResponse(
                 i.getDuplicateCount(),
                 i.getErrorCount(),
                 errors,
-                i.getCreatedAt());
+                i.getCreatedAt(),
+                i.getAccountId(),
+                i.getPeriodStart(),
+                i.getPeriodEnd());
     }
 }

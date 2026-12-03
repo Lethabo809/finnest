@@ -27,18 +27,28 @@ public class BankImportService {
     private final BankImportRepository imports;
     private final BankTransactionRepository txs;
     private final CsvStatementParser parser;
+    private final BankAccountRepository accounts;
 
     public BankImportService(BankImportRepository imports, BankTransactionRepository txs,
-                             CsvStatementParser parser) {
+                             CsvStatementParser parser, BankAccountRepository accounts) {
         this.imports = imports;
         this.txs = txs;
         this.parser = parser;
+        this.accounts = accounts;
     }
 
     @Transactional
     public BankImportResponse importCsv(UUID userId, MultipartFile file, String bank) {
+        return importCsv(userId, file, bank, null);
+    }
+
+    @Transactional
+    public BankImportResponse importCsv(UUID userId, MultipartFile file, String bank, UUID accountId) {
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File is empty");
+        }
+        if (accountId != null && accounts.findByIdAndUserId(accountId, userId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found");
         }
         String filename = file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()
                 ? "statement.csv" : file.getOriginalFilename();
@@ -60,6 +70,8 @@ public class BankImportService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No valid transactions found (" + why + ")");
         }
 
+        ImportPeriod period = ImportPeriod.of(
+                parsed.rows().stream().map(CsvStatementParser.Row::date).toList());
         Map<String, Integer> seen = new HashMap<>();
         List<String> hashes = new ArrayList<>();
         for (CsvStatementParser.Row r : parsed.rows()) {
@@ -90,8 +102,10 @@ public class BankImportService {
             }
         }
 
-        BankImport imp = imports.save(new BankImport(userId, filename, cleanBank,
-                parsed.totalRows(), keep.size(), duplicates, parsed.errorCount()));
+        BankImport newImport = new BankImport(userId, filename, cleanBank,
+                parsed.totalRows(), keep.size(), duplicates, parsed.errorCount());
+        newImport.setCoverage(accountId, period.start(), period.end());
+        BankImport imp = imports.save(newImport);
 
         List<BankTransaction> toSave = new ArrayList<>();
         for (int i : keep) {
