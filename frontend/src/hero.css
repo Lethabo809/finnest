@@ -1,0 +1,140 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+  padding: 28px 32px;
+  border-radius: 20px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background:
+    radial-gradient(600px 260px at 90% -20%, rgba(212, 175, 55, 0.22), transparent 60%),
+    radial-gradient(500px 300px at -10% 120%, rgba(59, 130, 246, 0.18), transparent 60%),
+    linear-gradient(145deg, #0e1f42 0%, #07112a 100%);
+  box-shadow:
+    0 0 0 1px rgba(212, 175, 55, 0.12),
+    0 18px 50px rgba(0, 0, 0, 0.5),
+    0 0 60px rgba(212, 175, 55, 0.08);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.02) 0,
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.hero-chip {
+  width: 44px;
+  height: 32px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #f1d77a, #b8912a);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.hero-brand {
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: var(--gold-soft);
+}
+
+.hero-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-amount {
+  margin: 6px 0 22px;
+  font-size: 52px;
+  line-height: 1.1;
+}
+
+.rand {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--gold-soft);
+  white-space: nowrap;
+}
+
+.rand-r {
+  margin-right: 6px;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.rand-cents {
+  font-size: 0.55em;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.rand.in {
+  color: var(--green);
+}
+
+.rand.out {
+  color: var(--red);
+}
+
+.rand.neg,
+.rand-sign {
+  color: var(--red);
+}
+
+.hero-parts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+  position: relative;
+  z-index: 1;
+}
+
+.hero-parts small {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hero-parts .rand {
+  font-size: 20px;
+}
+
+.hero-name {
+  margin: 18px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@media (max-width: 800px) {
+  .hero-amount {
+    font-size: 38px;
+  }
+
+  .hero-parts {
+    grid-template-columns: 1fr;
+  }
+}

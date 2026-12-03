@@ -6,6 +6,7 @@ import { money, when } from '../format'
 import '../app.css'
 import '../subs.css'
 import '../reminders.css'
+import '../debts.css'
 
 type Reminder = {
   subscriptionId: string
@@ -27,6 +28,17 @@ type Protection = {
   currency: string
 }
 
+type DebtRem = {
+  debtId: string
+  name: string
+  direction: 'OWED_TO_ME' | 'I_OWE'
+  date: string
+  daysUntil: number
+  amount: number
+  currency: string
+  overdue: boolean
+}
+
 const WINDOWS = [7, 30, 90, 365]
 
 function windowLabel(d: number) {
@@ -36,7 +48,7 @@ function windowLabel(d: number) {
 export default function Reminders() {
   const { logout } = useAuth()
   const [days, setDays] = useState(30)
-  const [data, setData] = useState<{ days: number; items: Reminder[]; prot: Protection[] } | null>(null)
+  const [data, setData] = useState<{ days: number; items: Reminder[]; prot: Protection[]; debts: DebtRem[] } | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -44,10 +56,11 @@ export default function Reminders() {
     Promise.all([
       api<Reminder[]>('/api/reminders?days=' + days),
       api<Protection[]>('/api/reminders/protection?days=' + days),
+      api<DebtRem[]>('/api/reminders/debts?days=' + days),
     ])
-      .then(([items, prot]) => {
+      .then(([items, prot, debts]) => {
         if (cancelled) return
-        setData({ days, items, prot })
+        setData({ days, items, prot, debts })
         setError('')
       })
       .catch((err) => {
@@ -66,6 +79,7 @@ export default function Reminders() {
   const loading = data === null || data.days !== days
   const items = data && data.days === days ? data.items : []
   const prot = data && data.days === days ? data.prot : []
+  const debts = data && data.days === days ? data.debts : []
   const trials = items.filter((r) => r.type === 'TRIAL_ENDING')
   const renewals = items.filter((r) => r.type === 'RENEWAL')
 
@@ -120,6 +134,35 @@ export default function Reminders() {
     )
   }
 
+  function debtRow(d: DebtRem) {
+    const mine = d.direction === 'OWED_TO_ME'
+    const cls = mine ? 'in' : 'out'
+    const label = d.overdue
+      ? mine
+        ? 'Was due back '
+        : 'Was due '
+      : mine
+        ? 'Due back '
+        : 'Pay '
+    return (
+      <div key={d.debtId} className={'card rem rem-row debt ' + cls + (d.overdue ? ' late' : '')}>
+        <div>
+          <b>{d.name}</b>
+          <small>
+            {label}
+            {when(d.daysUntil)} · {d.date}
+          </small>
+        </div>
+        <div className="rem-right">
+          <b style={{ color: mine ? '#16a34a' : '#dc2626' }}>{money(d.amount, d.currency)}</b>
+          <Link className="btn btn-sm" to="/app/debts">
+            View debt
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <>
       <div className="page-head">
@@ -153,7 +196,7 @@ export default function Reminders() {
         </div>
       </div>
 
-      {!loading && items.length === 0 && prot.length === 0 && (
+      {!loading && items.length === 0 && prot.length === 0 && debts.length === 0 && (
         <p className="empty">Nothing coming up in this period. You are clear.</p>
       )}
 
@@ -165,6 +208,9 @@ export default function Reminders() {
 
       {prot.length > 0 && <h2>Returns and warranties</h2>}
       {prot.map(protRow)}
+
+      {debts.length > 0 && <h2>Money owed</h2>}
+      {debts.map(debtRow)}
     </>
   )
 }

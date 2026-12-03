@@ -1,0 +1,100 @@
+.shell {
+  --bg: #050b1a;
+  --surface: #0c1830;
+  --ink: #e6edfb;
+  --muted: #8da2c8;
+  --navy: #f2f5fd;
+  --blue: #3b82f6;
+  --blue-soft: #12264d;
+  --amber: #d4af37;
+  --red: #ff5d6c;
+  --border: #1b2d52;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --gold: #d4af37;
+  --gold-soft: #f1d77a;
+  --green: #34d399;
+  color-scheme: dark;
+  color: var(--ink);
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(212, 175, 55, 0.08), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, rgba(59, 130, 246, 0.08), transparent 60%),
+    var(--bg);
+}
+
+.shell .side {
+  background: #030814;
+  border-right: 1px solid var(--border);
+}
+
+.shell .side-logo {
+  color: var(--gold-soft);
+}
+
+.shell .side-link.on {
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold-soft);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.shell .card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+.shell .stat-value {
+  color: var(--gold-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.shell .stat-value.in {
+  color: var(--green);
+}
+
+.shell .stat-value.out {
+  color: var(--red);
+}
+
+.shell .rem.urgent,
+.shell .card.debt.late {
+  background: rgba(255, 93, 108, 0.1);
+}
+
+.shell input,
+.shell select {
+  background: #08142a;
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.shell .btn-amber {
+  background: linear-gradient(135deg, #f1d77a, #d4af37);
+  color: #1a1303;
+  border: none;
+}
+
+.shell .btn:not(.btn-blue):not(.btn-amber):not(.btn-danger) {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.shell .btn-danger {
+  background: transparent;
+  color: var(--red);
+  border: 1px solid rgba(255, 93, 108, 0.4);
+}
+
+.shell .recharts-text,
+.shell .recharts-cartesian-axis-tick-value {
+  fill: var(--muted);
+}
+
+.shell .recharts-cartesian-grid line {
+  stroke: var(--border);
+}
+
+.shell .recharts-default-tooltip {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+}

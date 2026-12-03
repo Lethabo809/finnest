@@ -17,6 +17,9 @@ export default function Layout() {
         <NavLink to="/app" end className={linkClass}>
           Dashboard
         </NavLink>
+        <NavLink to="/app/setup" className={linkClass}>
+          Set up profile
+        </NavLink>
         <NavLink to="/app/subscriptions" className={linkClass}>
           Subscriptions
         </NavLink>

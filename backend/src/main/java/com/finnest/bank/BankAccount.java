@@ -26,6 +26,9 @@ public class BankAccount {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "short_history", nullable = false)
+    private boolean shortHistory;
+
     protected BankAccount() {
     }
 
@@ -55,5 +58,13 @@ public class BankAccount {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public boolean isShortHistory() {
+        return shortHistory;
+    }
+
+    public void setShortHistory(boolean shortHistory) {
+        this.shortHistory = shortHistory;
     }
 }

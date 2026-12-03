@@ -1,0 +1,1 @@
+ALTER TABLE bank_accounts ADD COLUMN short_history BOOLEAN NOT NULL DEFAULT FALSE;
